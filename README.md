@@ -16,6 +16,71 @@ SiPeKa (Employee Payroll System) is a system used by companies to manage employe
 
 ## Configuration and Setup
 
+## Assignment Submission Notes (DT Fellowship - React Developer)
+
+### Chosen HRMS and Why
+
+**Chosen HRMS:** MERN Employee Salary Management.
+
+**Reason (one line):** It already includes employee, payroll, attendance, and payslip workflows, so the requested tickets can be implemented directly without rewriting the architecture.
+
+### Setup Instructions (for evaluator)
+
+1. Clone this repository.
+2. Create MySQL database and import the base schema from `Backend/db/db_penggajian3.sql`.
+3. Run assignment migration for new fields/tables:
+
+```sql
+SOURCE Backend/db/assignment_migration.sql;
+```
+
+4. Backend setup:
+
+```bash
+cd Backend
+npm install
+```
+
+Create `.env` in `Backend`:
+
+```env
+APP_PORT=5000
+SESS_SECRET=your_secret_here
+```
+
+Start backend:
+
+```bash
+npm start
+```
+
+5. Frontend setup:
+
+```bash
+cd Frontend
+npm install
+npm run dev
+```
+
+6. Open app at `http://localhost:5173`.
+
+### AI Tools Used and What For
+
+- GitHub Copilot (GPT-5.3-Codex):
+  - Requirement breakdown into implementation tasks.
+  - Backend + frontend validation rule mapping for overtime feature.
+  - Faster boilerplate and refactor assistance for form/API updates.
+  - CSV export utility and date formatting consistency updates.
+
+All generated/assisted code was manually reviewed and adjusted to match the existing project structure.
+
+### Notes on Ticket Handling
+
+- Added SQL migration file `Backend/db/assignment_migration.sql` for:
+  - `designation` column in `data_pegawai`.
+  - new `data_lembur` table.
+- This repo originally relies on imported SQL instead of automated migrations, so the migration script is required for clean evaluator setup.
+
 In order to run this project locally, simply fork and clone the repository or download as zip and unzip on your machine.
 
 - Open the project in your prefered code editor.
