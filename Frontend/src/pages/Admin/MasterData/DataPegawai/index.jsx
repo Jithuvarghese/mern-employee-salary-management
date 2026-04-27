@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumb, ButtonOne } from '../../../../components';
 import { FaRegEdit, FaPlus } from 'react-icons/fa';
 import { BsTrash3 } from 'react-icons/bs';
+import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import Swal from 'sweetalert2';
 import { deleteDataPegawai, getDataPegawai, getMe } from '../../../../config/redux/action';
@@ -16,10 +17,62 @@ const DataPegawai = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [searchKeyword, setSearchKeyword] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
+    const [salaryByNik, setSalaryByNik] = useState(new Map());
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { isError, user } = useSelector((state) => state.auth);
     const { dataPegawai } = useSelector((state) => state.dataPegawai);
+
+    const toCsvCell = (value) => {
+        const parsedValue = value ?? '';
+        const escaped = String(parsedValue).replaceAll('"', '""');
+        return `"${escaped}"`;
+    };
+
+    const handleDownloadCsv = async () => {
+        try {
+            const salaryMap = salaryByNik;
+
+            const headers = ['name', 'designation', 'department', 'salary'];
+            const rows = dataPegawai.map((pegawai) => [
+                pegawai.nama_pegawai,
+                pegawai.designation || '',
+                pegawai.jabatan || '',
+                salaryMap.get(pegawai.nik) || ''
+            ]);
+
+            const csvContent = [
+                headers.map(toCsvCell).join(','),
+                ...rows.map((row) => row.map(toCsvCell).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'employee-list.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Export CSV gagal, silakan coba lagi.'
+            });
+        }
+    };
+
+    const fetchSalaryData = async () => {
+        try {
+            const response = await axios.get('http://localhost:5000/data_gaji_pegawai');
+            const map = new Map(response.data.map((item) => [item.nik, item.total]));
+            setSalaryByNik(map);
+        } catch (error) {
+            setSalaryByNik(new Map());
+        }
+    };
 
     const totalPages = Math.ceil(dataPegawai.length / ITEMS_PER_PAGE);
 
@@ -87,6 +140,10 @@ const DataPegawai = () => {
     }, [dispatch, startIndex, endIndex]);
 
     useEffect(() => {
+        fetchSalaryData();
+    }, []);
+
+    useEffect(() => {
         dispatch(getMe());
     }, [dispatch]);
 
@@ -147,14 +204,19 @@ const DataPegawai = () => {
     return (
         <Layout>
             <Breadcrumb pageName="Data Pegawai" />
-            <Link to="/data-pegawai/form-data-pegawai/add">
-                <ButtonOne>
-                    <span>Tambah Pegawai</span>
-                    <span>
-                        <FaPlus />
-                    </span>
+            <div className='flex flex-col md:flex-row gap-3'>
+                <Link to="/data-pegawai/form-data-pegawai/add">
+                    <ButtonOne>
+                        <span>Tambah Pegawai</span>
+                        <span>
+                            <FaPlus />
+                        </span>
+                    </ButtonOne>
+                </Link>
+                <ButtonOne onClick={handleDownloadCsv}>
+                    <span>Download CSV</span>
                 </ButtonOne>
-            </Link>
+            </div>
             <div className="rounded-sm border border-stroke bg-white px-5 pt-6 pb-2.5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:pb-1 mt-6">
                 <div className="flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between">
                     <div className="relative flex-1 md:mr-2 mb-4 md:mb-0">
@@ -188,15 +250,17 @@ const DataPegawai = () => {
                 </div>
 
                 <div className="max-w-full overflow-x-auto py-4">
-                    <table className="w-full table-auto">
+                    <table className="w-full table-auto min-w-[1100px]">
                         <thead>
                             <tr className="bg-gray-2 text-left dark:bg-meta-4">
                                 <th className="py-4 px-4 font-medium text-black dark:text-white xl:pl-11">No</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white xl:pl-11">Photo</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white xl:pl-11">NIK</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Nama Pegawai</th>
+                                <th className="py-4 px-4 font-medium text-black dark:text-white">Designation</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Jenis Kelamin</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Tanggal Masuk</th>
+                                <th className="py-4 px-4 font-medium text-black dark:text-white">Gaji</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Status</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Hak Akses</th>
                                 <th className="py-4 px-4 font-medium text-black dark:text-white">Aksi</th>
@@ -223,10 +287,16 @@ const DataPegawai = () => {
                                             <p className="text-black dark:text-white">{data.nama_pegawai}</p>
                                         </td>
                                         <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
+                                            <p className="text-black dark:text-white">{data.designation || '-'}</p>
+                                        </td>
+                                        <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
                                             <p className="text-black dark:text-white">{data.jenis_kelamin}</p>
                                         </td>
                                         <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
                                             <p className="text-black dark:text-white">{data.tanggal_masuk}</p>
+                                        </td>
+                                        <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
+                                            <p className="text-black dark:text-white">Rp. {salaryByNik.get(data.nik) || '-'}</p>
                                         </td>
                                         <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
                                             <p className="text-black dark:text-white">{data.status}</p>
