@@ -39,6 +39,16 @@ const FormEditDataJabatan = () => {
 
     const updateDataJabatan = async (e) => {
         e.preventDefault();
+
+        if ([gajiPokok, tjTransport, uangMakan].some((value) => Number(value) <= 0)) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Nominal gaji dan tunjangan harus lebih dari 0'
+            });
+            return;
+        }
+
         try {
             const formData = new FormData();
             formData.append('nama_jabatan', namaJabatan);
@@ -122,6 +132,7 @@ const FormEditDataJabatan = () => {
                                             name='gajiPokok'
                                             value={gajiPokok}
                                             onChange={(e) => setGajiPokok(e.target.value)}
+                                            min='1'
                                             required
                                             placeholder='Masukkan gaji pokok'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
@@ -140,6 +151,7 @@ const FormEditDataJabatan = () => {
                                             name='tjTransport'
                                             value={tjTransport}
                                             onChange={(e) => setTjTransport(e.target.value)}
+                                            min='1'
                                             required
                                             placeholder='Masukkan tunjangan transport'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
@@ -156,6 +168,7 @@ const FormEditDataJabatan = () => {
                                             name='uangMakan'
                                             value={uangMakan}
                                             onChange={(e) => setUangMakan(e.target.value)}
+                                            min='1'
                                             required
                                             placeholder='Masukkan uang makan'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'

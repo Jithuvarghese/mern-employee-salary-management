@@ -25,8 +25,21 @@ const FormAddDataJabatan = () => {
     const navigate = useNavigate();
     const { isError, user } = useSelector((state) => state.auth);
 
+    const hasInvalidAmount = [gajiPokok, tjTransport, uangMakan].some((value) => Number(value) <= 0);
+
     const submitDataJabatan = (e) => {
         e.preventDefault();
+
+        if (hasInvalidAmount) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Nominal gaji dan tunjangan harus lebih dari 0',
+                confirmButtonText: 'Ok',
+            });
+            return;
+        }
+
         const newFormData = new FormData();
         newFormData.append('nama_jabatan', namaJabatan);
         newFormData.append('gaji_pokok', gajiPokok);
@@ -130,6 +143,7 @@ const FormAddDataJabatan = () => {
                                             name='gajiPokok'
                                             value={gajiPokok}
                                             onChange={handleChange}
+                                            min='1'
                                             required
                                             placeholder='Masukkan gaji pokok'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
@@ -148,6 +162,7 @@ const FormAddDataJabatan = () => {
                                             name='tjTransport'
                                             value={tjTransport}
                                             onChange={handleChange}
+                                            min='1'
                                             required
                                             placeholder='Masukkan tunjangan transport'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
@@ -164,6 +179,7 @@ const FormAddDataJabatan = () => {
                                             name='uangMakan'
                                             value={uangMakan}
                                             onChange={handleChange}
+                                            min='1'
                                             required
                                             placeholder='Masukkan uang makan'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'

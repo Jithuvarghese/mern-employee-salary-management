@@ -2,6 +2,8 @@ import DataJabatan from "../models/DataJabatanModel.js";
 import DataPegawai from "../models/DataPegawaiModel.js";
 import { Op } from "sequelize";
 
+const hasInvalidAmount = (value) => Number(value) <= 0 || Number.isNaN(Number(value));
+
 // menampilkan semua data jabatan
 export const getDataJabatan = async (req, res) => {
     try {
@@ -56,6 +58,11 @@ export const createDataJabatan = async (req, res) => {
     const {
         id_jabatan, nama_jabatan, gaji_pokok, tj_transport, uang_makan
     } = req.body;
+
+    if (hasInvalidAmount(gaji_pokok) || hasInvalidAmount(tj_transport) || hasInvalidAmount(uang_makan)) {
+        return res.status(400).json({ msg: 'Nominal gaji dan tunjangan harus lebih dari 0' });
+    }
+
     try {
         if (req.hak_akses === "admin") {
             await DataJabatan.create({
@@ -94,6 +101,11 @@ export const updateDataJabatan = async (req, res) => {
         });
         if (!jabatan) return res.status(404).json({ msg: "Data tidak ditemukan" });
         const { nama_jabatan, gaji_pokok, tj_transport, uang_makan } = req.body;
+
+        if (hasInvalidAmount(gaji_pokok) || hasInvalidAmount(tj_transport) || hasInvalidAmount(uang_makan)) {
+            return res.status(400).json({ msg: 'Nominal gaji dan tunjangan harus lebih dari 0' });
+        }
+
         if (req.hak_akses === "admin") {
             await DataJabatan.update({
                 nama_jabatan, gaji_pokok, tj_transport, uang_makan
