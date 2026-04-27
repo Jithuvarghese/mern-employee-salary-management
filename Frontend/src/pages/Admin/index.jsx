@@ -7,6 +7,7 @@ import UbahPasswordAdmin from './PengaturanAdmin/UbahPasswordAdmin';
 import DataKehadiran from './Transaksi/DataKehadiran';
 import DataGaji from './Transaksi/DataGaji';
 import DataPotongan from './Transaksi/DataPotongan';
+import DataLembur from './Transaksi/DataLembur';
 
 export {
     LaporanAbsensi,
@@ -16,6 +17,7 @@ export {
     DataPegawai,
     UbahPasswordAdmin,
     DataKehadiran,
+    DataLembur,
     DataGaji,
     DataPotongan
 };

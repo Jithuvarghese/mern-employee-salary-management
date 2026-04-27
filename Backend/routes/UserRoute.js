@@ -46,6 +46,11 @@ import {
 } from "../controllers/TransaksiController.js";
 
 import {
+    getDataLembur,
+    createDataLembur
+} from '../controllers/DataLembur.js';
+
+import {
     viewLaporanAbsensiPegawaiByMonth,
     viewLaporanAbsensiPegawaiByYear,
     viewLaporanGajiPegawai,
@@ -103,6 +108,9 @@ router.get('/data_gaji_pegawai', viewDataGajiPegawai);
 router.get('/data_gaji/name/:name', verifyUser, viewDataGajiByName);
 router.get('/data_gaji_pegawai/month/:month', viewDataGajiPegawaiByMonth);
 router.get('/data_gaji_pegawai/year/:year', viewDataGajiPegawaiByYear);
+// Data Lembur
+router.get('/data_lembur', verifyUser, adminOnly, getDataLembur);
+router.post('/data_lembur', verifyUser, adminOnly, createDataLembur);
 
 /* ====  Laporan  ==== */
 // laporan Gaji Pegawai
